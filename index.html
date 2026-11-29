@@ -510,6 +510,7 @@ html[data-theme=matrix] .avatar{filter:grayscale(1) sepia(1) hue-rotate(65deg) s
 .toast.show{transform:translate(-50%,0);opacity:1}
 .foot{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;padding:18px;font-size:11px;color:var(--text-3);position:relative;z-index:1}
 .foot b{color:var(--accent);font-weight:500}
+.foot .credit{flex-basis:100%;text-align:center;margin-top:4px;font-size:12px;color:var(--text-2)}
 
 /* ---------- animations ---------- */
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -620,8 +621,8 @@ html[data-theme=matrix] .avatar{filter:grayscale(1) sepia(1) hue-rotate(65deg) s
   <footer class="foot mono">
     <span>◈ <b>Aether</b> v2.6</span>
     <span>live: Wikipedia · Commons · Hacker News · Stack Overflow · Open-Meteo</span>
-    <span>zero dependencies</span>
     <span id="footTheme"></span>
+    <span class="credit">Created by <b>Zarak Khan</b> · © <span id="year"></span></span>
   </footer>
 </div>
 
@@ -893,6 +894,9 @@ function hl(text, terms){
 }
 function buildContext(q){
   const clean = q.replace(/\s+/g, ' ').trim(), ql = clean.toLowerCase();
+  // "who created Aether", "aether author", "who made aether" … → built-in answer about this site
+  if (/\baether\b/.test(ql) && /\b(creat\w*|made|make|maker|author\w*|built|build\w*|develop\w*|owner|owns|founder|founded|behind|designed|designer|wrote|coded|programmed|programmer)\b/.test(ql))
+    return { q:clean, ql, seed:hashStr(ql), about:true, math:null, timer:null, widget:null, entry:null, topic:'tech', term:'Aether', liveQ:'' };
   const math = detectMath(clean);
   const timer = math ? null : detectTimer(ql);
   const widget = math || timer ? null : detectWidget(clean);
@@ -915,6 +919,15 @@ function buildData(ctx){
   const d = { c:{ t:ctx.term, T:cap(ctx.term), seed:ctx.seed }, hues: tp ? tp.hues : [b, (b + 140) % 360],
     results:[], facts:[], paa:[], related:[], answer:null, title:cap(ctx.term), subtitle:'', desc:'',
     count:'0', time:'0.00', nSources:0, hideKP:true };
+  if (ctx.about){
+    Object.assign(d, {
+      answer:"**Aether** was created by **Zarak Khan**. It's a cyber-minimalist search engine that pulls live answers from Wikipedia, Hacker News, Stack Overflow and other open sources, with built-in tools for weather, definitions, math, timers and conversions.",
+      title:'Aether', subtitle:'Search engine · created by Zarak Khan', hideKP:false,
+      desc:'Aether is a search engine created by Zarak Khan, combining live results from open sources with instant tools and synced accounts.',
+      facts:[['Creator','Zarak Khan'], ['Type','Search engine'], ['Built with','HTML · CSS · JavaScript'], ['Accounts','Firebase']]
+    });
+    return d;
+  }
   if (ctx.math){
     const m = ctx.math;
     d.answer = m.value != null
@@ -1292,7 +1305,7 @@ function aiCardHTML(forceOpen){
     <div class="ai-body-wrap"><div class="ai-body">
       <p class="ai-text" id="aiText"></p>
       <div class="ai-sources" id="aiSources">${srcs}</div>
-      <footer class="ai-foot mono"><span>${state.ctx.math || state.ctx.timer ? '◇ computed locally · exact' : `<span class="live-badge">live</span> · summarized from Wikipedia · ${d.time}s`}</span>
+      <footer class="ai-foot mono"><span>${state.ctx.about ? '◇ about Aether' : state.ctx.math || state.ctx.timer ? '◇ computed locally · exact' : `<span class="live-badge">live</span> · summarized from Wikipedia · ${d.time}s`}</span>
         <span class="ai-actions"><button data-action="ai-copy">${icon('copy')}copy</button><button data-action="ai-regen">${icon('refresh')}regenerate</button></span></footer>
     </div></div>
   </section>`;
@@ -2106,6 +2119,7 @@ addEventListener('resize', () => { if (rain.raf) sizeRain(); });
 $('#trending').innerHTML = '<div class="trend-label">TRENDING NOW</div>' + TRENDING.map((t, i) => `<button class="pill" style="--i:${i}" data-q="${esc(t)}">${icon('trend')}${esc(t)}</button>`).join('');
 $('#tabs').innerHTML = TABS.map(t => `<button class="tab" role="tab" data-tab="${t.id}">${icon(t.icon)}${t.label}</button>`).join('');
 $('#palThemes').innerHTML = THEMES.map(t => `<button class="theme-card" data-theme-id="${t.id}"><span class="tc-prev" style="background:${t.c[0]}"><i style="background:${t.c[1]}"></i><i style="background:${t.c[2]}"></i></span><span>${t.name}</span></button>`).join('');
+$('#year').textContent = YEAR;
 setTheme(LS.get('aether.theme', 'obsidian'), true);
 renderAccount();
 initAccounts();
