@@ -31,7 +31,11 @@ const firebaseConfig = {
 };
 const firebaseOk = firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId && firebaseConfig.appId;
 if (!firebaseOk) console.warn('Firebase not configured — set FIREBASE_API_KEY, FIREBASE_AUTH_DOMAIN, FIREBASE_PROJECT_ID and FIREBASE_APP_ID to enable accounts.');
-const configJs = 'window.AETHER_CONFIG = ' + JSON.stringify(firebaseOk ? { firebase: firebaseConfig } : {}).replace(/</g, '\\u003c') + ';\n';
+// Which sign-in buttons to show, e.g. AUTH_PROVIDERS=google,github,microsoft,yahoo (default: google).
+// Switch each one on in Firebase → Authentication → Sign-in method before listing it here.
+const ALLOWED_PROVIDERS = ['google', 'github', 'microsoft', 'yahoo'];
+const providers = (env('AUTH_PROVIDERS') || 'google').toLowerCase().split(/[\s,]+/).filter(p => ALLOWED_PROVIDERS.includes(p));
+const configJs = 'window.AETHER_CONFIG = ' + JSON.stringify(firebaseOk ? { firebase: firebaseConfig, providers } : {}).replace(/</g, '\\u003c') + ';\n';
 
 http.createServer((req, res) => {
   if (req.url === '/config.js') {

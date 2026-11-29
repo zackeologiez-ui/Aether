@@ -473,9 +473,18 @@ html[data-theme=matrix] .avatar{filter:grayscale(1) sepia(1) hue-rotate(65deg) s
 .result.official:hover{background:linear-gradient(135deg,var(--accent-soft),var(--accent-2-soft))}
 .official-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font:600 10.5px var(--font-mono);color:var(--on-accent);background:var(--accent);vertical-align:1px}
 .visit-btn{margin-top:12px;text-decoration:none}
-.google-btn{width:100%;height:46px;gap:10px;background:#fff;color:#1f1f1f;border-color:#dadce0;font-weight:600}
-.google-btn:hover{background:#f7f8f8;border-color:#c6c9cc;box-shadow:0 2px 10px rgba(0,0,0,.12)}
-.google-btn svg{width:20px;height:20px}
+.provider-btns{display:flex;flex-direction:column;gap:10px}
+.prov-btn{width:100%;height:46px;gap:10px;font-weight:600}
+.prov-btn svg{width:20px;height:20px;flex-shrink:0}
+.prov-btn.google{background:#fff;color:#1f1f1f;border-color:#dadce0}
+.prov-btn.google:hover{background:#f7f8f8;border-color:#c6c9cc;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.prov-btn.github{background:#24292f;color:#fff;border-color:#24292f}
+.prov-btn.github:hover{background:#32383f;border-color:#32383f;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.prov-btn.microsoft{background:#fff;color:#1f1f1f;border-color:#8c8c8c}
+.prov-btn.microsoft:hover{background:#f3f3f3;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.prov-btn.yahoo{background:#6001d2;color:#fff;border-color:#6001d2}
+.prov-btn.yahoo:hover{background:#5000b0;border-color:#5000b0;box-shadow:0 2px 10px rgba(96,1,210,.35)}
+.prov-btn:disabled{opacity:.6;cursor:wait}
 .or-sep{display:flex;align-items:center;gap:12px;margin:16px 0;font:11px var(--font-mono);color:var(--text-3);letter-spacing:.08em}
 .or-sep::before,.or-sep::after{content:"";flex:1;height:1px;background:var(--border)}
 .auth-ok{min-height:0;margin-bottom:8px;font-size:13px;color:var(--accent)}
@@ -654,7 +663,7 @@ html[data-theme=matrix] .avatar{filter:grayscale(1) sepia(1) hue-rotate(65deg) s
     <h2 id="authTitle">Welcome back</h2>
     <p class="modal-sub" id="authSub">Sign in to sync your history and preferences.</p>
     <div id="googleWrap">
-      <button class="btn google-btn" type="button" id="googleBtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>Continue with Google</button>
+      <div class="provider-btns" id="providerBtns"></div>
       <div class="or-sep"><span>or use email</span></div>
     </div>
     <div class="seg" role="tablist" id="authSeg"><button type="button" data-mode="signin">Sign in</button><button type="button" data-mode="signup">Create account</button></div>
@@ -927,10 +936,45 @@ const SITES = {
   epicgames:['Epic Games','https://store.epicgames.com'], fortnite:['Fortnite','https://www.fortnite.com'], paypal:['PayPal','https://www.paypal.com'],
   zoom:['Zoom','https://zoom.us'], canva:['Canva','https://www.canva.com'], figma:['Figma','https://www.figma.com'], notion:['Notion','https://www.notion.so'],
   medium:['Medium','https://medium.com'], bbc:['BBC','https://www.bbc.com'], cnn:['CNN','https://www.cnn.com'], espn:['ESPN','https://www.espn.com'],
-  railway:['Railway','https://railway.com'], firebase:['Firebase','https://firebase.google.com'], vercel:['Vercel','https://vercel.com'], duolingo:['Duolingo','https://www.duolingo.com']
+  railway:['Railway','https://railway.com'], firebase:['Firebase','https://firebase.google.com'], vercel:['Vercel','https://vercel.com'], duolingo:['Duolingo','https://www.duolingo.com'],
+  threads:['Threads','https://www.threads.net'], bluesky:['Bluesky','https://bsky.app'], tumblr:['Tumblr','https://www.tumblr.com'], messenger:['Messenger','https://www.messenger.com'],
+  vimeo:['Vimeo','https://vimeo.com'], soundcloud:['SoundCloud','https://soundcloud.com'], crunchyroll:['Crunchyroll','https://www.crunchyroll.com'], kick:['Kick','https://kick.com'],
+  walmart:['Walmart','https://www.walmart.com'], bestbuy:['Best Buy','https://www.bestbuy.com'], target:['Target','https://www.target.com'], shein:['SHEIN','https://www.shein.com'], temu:['Temu','https://www.temu.com'],
+  airbnb:['Airbnb','https://www.airbnb.com'], booking:['Booking.com','https://www.booking.com'], uber:['Uber','https://www.uber.com'], tripadvisor:['Tripadvisor','https://www.tripadvisor.com'],
+  dropbox:['Dropbox','https://www.dropbox.com'], slack:['Slack','https://slack.com'], trello:['Trello','https://trello.com'], onedrive:['OneDrive','https://onedrive.live.com'],
+  office:['Microsoft 365','https://www.office.com'], teams:['Microsoft Teams','https://teams.microsoft.com'], copilot:['Microsoft Copilot','https://copilot.microsoft.com'],
+  perplexity:['Perplexity','https://www.perplexity.ai'], deepseek:['DeepSeek','https://www.deepseek.com'], grok:['Grok','https://grok.com'], huggingface:['Hugging Face','https://huggingface.co'],
+  khanacademy:['Khan Academy','https://www.khanacademy.org'], coursera:['Coursera','https://www.coursera.org'], udemy:['Udemy','https://www.udemy.com'], w3schools:['W3Schools','https://www.w3schools.com'],
+  replit:['Replit','https://replit.com'], codepen:['CodePen','https://codepen.io'], kaggle:['Kaggle','https://www.kaggle.com'], chesscom:['Chess.com','https://www.chess.com'], lichess:['Lichess','https://lichess.org'],
+  nytimes:['The New York Times','https://www.nytimes.com'], theguardian:['The Guardian','https://www.theguardian.com'], forbes:['Forbes','https://www.forbes.com'], yelp:['Yelp','https://www.yelp.com'],
+  speedtest:['Speedtest','https://www.speedtest.net'], archive:['Internet Archive','https://archive.org'], yandex:['Yandex','https://yandex.com'], baidu:['Baidu','https://www.baidu.com'],
+  playstation:['PlayStation','https://www.playstation.com'], xbox:['Xbox','https://www.xbox.com'], nintendo:['Nintendo','https://www.nintendo.com'], valorant:['VALORANT','https://playvalorant.com']
 };
 const siteKey = q => q.toLowerCase().replace(/\b(official|website|web ?site|site|homepage|home page|login|log in|sign in|app|open|go to)\b/g, '').replace(/[^a-z0-9+]/g, '').replace(/\+/g, 'plus');
-const lookupSite = q => { const s = SITES[siteKey(q)]; return s ? { name:s[0], url:s[1] } : null; };
+// Edit distance that counts a swapped pair of letters as one typo ("yuotube" → "youtube").
+function typoDistance(a, b){
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const d = Array.from({ length:a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++){
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+function lookupSite(q){
+  const k = siteKey(q); if (!k) return null;
+  let s = SITES[k];
+  if (!s && k.length >= 6){ // small typos in longer names: ticktok, twiter, yuotube, spotfy …
+    let best = null, bd = 9;
+    for (const key in SITES){ const dist = typoDistance(k, key); if (dist < bd){ bd = dist; best = key; } }
+    if (best && bd <= (k.length >= 9 ? 2 : 1)) s = SITES[best];
+  }
+  return s ? { name:s[0], url:s[1] } : null;
+}
+const officialRes = (o, desc) => { const dom = hostOf(o.url); return o.guess
+  ? { site:dom, domain:dom, path:'', title:`${dom} — Website`, url:o.url, official:true, guess:true, h:hashStr(dom) % 360, snippet:`A live website was found at ${dom}.` }
+  : { site:o.name, domain:dom, path:'', title:`${o.name} — Official Website`, url:o.url, official:true, h:hashStr(dom) % 360, snippet: desc || `Go directly to the official ${o.name} website.` }; };
 
 function buildContext(q){
   const clean = q.replace(/\s+/g, ' ').trim(), ql = clean.toLowerCase();
@@ -967,6 +1011,12 @@ function buildData(ctx){
   if (ctx.about){
     d.answer = '**Aether** was made by **Zarak Khan**.';
     return d;
+  }
+  // Known website name (or a typed address) → show the official site first straight away, even before / without live results.
+  if (!ctx.math && !ctx.timer && !ctx.widget){
+    const host = ctx.nav && new URL(ctx.nav).hostname.replace(/^www\./, '');
+    const o = ctx.nav ? { name:(lookupSite(host.split('.')[0]) || {}).name || host, url:ctx.nav } : lookupSite(ctx.q);
+    if (o){ d.officialUrl = o.url; d.officialName = o.name; d.results = [officialRes(o, '')]; }
   }
   if (ctx.math){
     const m = ctx.math;
@@ -1121,23 +1171,48 @@ async function liveSearch(ctx){
   const official = ctx.math || ctx.timer || ctx.widget ? null : await findOfficialSite(ctx, wiki.pages).catch(() => null);
   return { wiki, hn, so, corrected, official };
 }
-// Official website for a name search: typed web address → popular-site list → Wikidata "official website" (P856).
-async function findOfficialSite(ctx, pages){
-  if (ctx.nav){ const host = new URL(ctx.nav).hostname.replace(/^www\./, ''); const known = lookupSite(host.split('.')[0]); return { name: known ? known.name : host, url: ctx.nav }; }
-  const known = lookupSite(ctx.q); if (known) return known;
-  const top = pages[0], norm = s => s.toLowerCase().replace(/\s*\(.*?\)\s*/g, '').replace(/[^a-z0-9]/g, '');
-  const key = siteKey(ctx.q), t = top && norm(top.title);
-  const nameMatch = t && (t === key || (t.length >= 4 && key.includes(t) && key.length - t.length <= 8)); // "mozilla firefox" ↔ "Firefox"
-  if (!nameMatch || !top.pageprops || !top.pageprops.wikibase_item) return null;
-  const j = await getJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(top.pageprops.wikibase_item)}&props=claims&format=json&origin=*`, 5000);
-  const ent = j.entities && j.entities[top.pageprops.wikibase_item];
+// Website for a name search. Order: popular-site list (instant, done in buildData)
+//   → Wikidata "official website" (P856) for millions of companies, apps, games, schools, people…
+//   → live DNS check of name.com / .org / .net / .io / .co / .ai / .app for anything else.
+const normName = s => (s || '').toLowerCase().replace(/\s*\(.*?\)\s*/g, '').replace(/[^a-z0-9]/g, '');
+const namesMatch = (label, key) => { const t = normName(label); return !!t && (t === key
+  || (t.length >= 4 && key.includes(t) && key.length - t.length <= 8)     // "mozilla firefox" ↔ "Firefox"
+  || (key.length >= 4 && t.includes(key) && t.length - key.length <= 6)    // "spacex" ↔ "SpaceX Inc"
+  || (key.length >= 4 && t.startsWith(key) && t.length - key.length <= 14)); }; // "harvard" ↔ "Harvard University"
+function pickP856(ent){
   // A site can list several official URLs (one per language). Prefer English (Q1860), otherwise the shortest one.
   const urls = ((ent && ent.claims && ent.claims.P856) || []).filter(c => c.mainsnak && c.mainsnak.datavalue && c.rank !== 'deprecated').map(c => ({
     url: safeUrl(String(c.mainsnak.datavalue.value).replace(/^http:\/\//, 'https://')),
     en: !!(c.qualifiers && c.qualifiers.P407 && c.qualifiers.P407.some(q => q.datavalue && q.datavalue.value && q.datavalue.value.id === 'Q1860'))
   })).filter(x => x.url);
-  const pickEn = urls.find(x => x.en), url = pickEn ? pickEn.url : (urls.sort((a, b) => a.url.length - b.url.length)[0] || {}).url;
-  return url ? { name: top.title.replace(/\s*\(.*?\)\s*/g, ''), url } : null;
+  const en = urls.find(x => x.en);
+  return en ? en.url : (urls.sort((a, b) => a.url.length - b.url.length)[0] || {}).url || null;
+}
+async function wikidataSite(q, key){
+  const s = await getJSON(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=en&uselang=en&type=item&limit=7&format=json&origin=*`, 5000);
+  const cands = (s.search || []).filter(r => namesMatch(r.label, key) || (r.match && namesMatch(r.match.text, key)));
+  if (!cands.length) return null;
+  const j = await getJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${cands.map(c => c.id).join('|')}&props=claims&format=json&origin=*`, 5000);
+  for (const c of cands){ const url = pickP856(j.entities && j.entities[c.id]); if (url) return { name:c.label, url }; }
+  return null;
+}
+async function dnsGuess(key){
+  const tlds = ['com', 'org', 'net', 'io', 'co', 'ai', 'app'];
+  const ok = await Promise.all(tlds.map(t => getJSON(`https://dns.google/resolve?name=${key}.${t}&type=A`, 4000)
+    .then(r => r.Status === 0 && Array.isArray(r.Answer) && r.Answer.length > 0).catch(() => false)));
+  const i = ok.indexOf(true);
+  return i < 0 ? null : { name:`${key}.${tlds[i]}`, url:`https://${key}.${tlds[i]}`, guess:true };
+}
+async function findOfficialSite(ctx, pages){
+  if (ctx.nav || lookupSite(ctx.q) || ctx.about) return null; // already pinned by buildData
+  const words = ctx.q.trim().split(/\s+/).length, key = siteKey(ctx.q);
+  if (!key || key.length < 2 || words > 4 || /\?$/.test(ctx.q)) return null; // questions & long phrases aren't site names
+  const wd = await wikidataSite(ctx.q.replace(/\b(official|website|web ?site|site|homepage|login|sign in)\b/gi, '').trim() || ctx.q, key).catch(() => null);
+  if (wd) return wd;
+  // Last resort: does name.com (etc.) exist? Skip ordinary topics that have their own Wikipedia article (e.g. "photosynthesis").
+  const top = pages[0];
+  if (words > 3 || !/^[a-z0-9-]{2,40}$/.test(key) || (top && normName(top.title) === key)) return null;
+  return dnsGuess(key).catch(() => null);
 }
 const wikiRes = p => ({ site:'Wikipedia', domain:'en.wikipedia.org', path:'wiki › ' + p.title.replace(/ /g, '_'), title:p.title + ' - Wikipedia',
   snippet: clip((p.description ? cap1(p.description) + '. ' : '') + (p.extract || '').replace(/\s+/g, ' '), 280), url:safeUrl(p.fullurl), thumb:p.thumbnail && safeUrl(p.thumbnail.source), date:'', h:hashStr('wikipedia') % 360 });
@@ -1149,10 +1224,11 @@ function mergeLive(d, live, ctx, ms){
   const Hr = hn.map(h => { const dom = hostOf(h.url); return { site:dom, domain:dom, path:'', title:h.title, url:h.url, date:fmtDate(h.date), h:hashStr(dom) % 360,
     snippet:`${h.points} points · ${h.comments} comments on Hacker News · shared by ${h.author}` }; });
   const out = [Wr[0], Wr[1], Sr[0], Hr[0], Wr[2], Sr[1], Hr[1], Wr[3], Sr[2], Wr[4], Hr[2], Wr[5], Sr[3], Hr[3], Wr[6], Wr[7], Wr[8], Wr[9]].filter(Boolean);
-  if (live.official){ // pin the official website as the very first result
-    const o = live.official, dom = hostOf(o.url), top0 = pages[0];
-    out.unshift({ site:o.name, domain:dom, path:'', title:`${o.name} — Official Website`, url:o.url, official:true, h:hashStr(dom) % 360,
-      snippet: top0 && top0.description && siteKey(top0.title) === siteKey(o.name) ? cap1(top0.description) + '.' : `Go directly to the official ${o.name} website.` });
+  const o = live.official || (d.officialUrl ? { name:d.officialName, url:d.officialUrl } : null);
+  if (o){ // pin the official website as the very first result
+    const top0 = pages[0], oh = hostOf(o.url);
+    for (let i = out.length - 1; i >= 0; i--) if (hostOf(out[i].url) === oh) out.splice(i, 1); // no duplicate of the pinned site
+    out.unshift(officialRes(o, top0 && top0.description && siteKey(top0.title) === siteKey(o.name) ? cap1(top0.description) + '.' : ''));
     d.officialUrl = o.url; d.officialName = o.name;
   }
   d.live = true; d.results = out; d.noResults = !out.length;
@@ -1381,7 +1457,7 @@ function resultHTML(x, id, terms, anim){
   const saved = acct.saved.has(x.url);
   const star = `<button class="save-btn ${saved ? 'on' : ''}" data-action="save" data-i="${id}" title="${saved ? 'Remove from saved' : 'Save to your account'}" aria-label="Save result">${saved ? '★' : '☆'}</button>`;
   if (x.official) return `<article class="result official" id="r${id}" style="--i:${anim}"><div class="r-main">
-    <div class="r-site"><span class="fav" style="--h:${x.h}">${esc(x.site[0].toUpperCase())}</span><span class="r-site-text"><span class="r-name">${esc(x.site)} <span class="official-badge">✓ Official site</span></span><span class="r-url mono">${esc(x.url)}</span></span>${star}</div>
+    <div class="r-site"><span class="fav" style="--h:${x.h}">${esc(x.site[0].toUpperCase())}</span><span class="r-site-text"><span class="r-name">${esc(x.site)} <span class="official-badge">${x.guess ? '🌐 Website' : '✓ Official site'}</span></span><span class="r-url mono">${esc(x.url)}</span></span>${star}</div>
     <h3 class="r-title"><a ${link}>${esc(x.title)}</a></h3>
     <p class="r-snip">${esc(x.snippet)}</p>
     <a class="btn primary visit-btn" ${link}>Visit ${esc(x.domain)} ↗</a>
@@ -1579,8 +1655,11 @@ function setMode(mode, animate){
 function go(q, tab = 'all'){
   q = (q || '').trim(); if (!q) return;
   // Typed a web address (youtube.com, https://chatgpt.com …) → open that website directly.
-  const nav = tab === 'all' && navUrl(q);
+  let nav = tab === 'all' && navUrl(q);
   if (nav){
+    // Misspelled famous domain (yuotube.com, twiter.com) → go to the real site, not a lookalike/scam domain.
+    const u = new URL(nav), root = u.hostname.replace(/^www\./, '').split('.')[0];
+    if (!SITES[root] && u.pathname === '/' && !u.search){ const fix = lookupSite(root); if (fix) nav = fix.url; }
     addHistory(q); closeDropdown(); input.blur();
     toast('Opening ' + new URL(nav).hostname.replace(/^www\./, '') + '…');
     location.assign(nav);
@@ -1877,7 +1956,7 @@ function setAuthMode(m){
   auth.mode = m;
   const [title, sub, btn] = AUTH_TEXT[m];
   $('#authTitle').textContent = title; $('#authSub').textContent = sub; $('#authSubmit').textContent = btn;
-  $('#authSeg').hidden = m === 'reset'; $('#googleWrap').hidden = m === 'reset';
+  $('#authSeg').hidden = m === 'reset'; $('#googleWrap').hidden = m === 'reset' || !$('#providerBtns').children.length;
   $('#nameField').hidden = m !== 'signup';
   $('#pwField').hidden = m === 'reset';
   $('#pwMeter').hidden = m !== 'signup';
@@ -1943,10 +2022,33 @@ $('#authForm').addEventListener('submit', async e => {
   } catch (err){ fail(friendlyAuthError(err)); }
   finally { btn.disabled = false; btn.textContent = AUTH_TEXT[auth.mode][2]; }
 });
-$('#googleBtn').addEventListener('click', async () => {
-  try { await acct.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); closeAuth(); toast('Signed in with Google'); }
+/* ---------- social sign-in buttons (Google, GitHub, Microsoft, Yahoo) ---------- */
+// Which buttons show is set by the AUTH_PROVIDERS variable on the server, e.g. "google,github,microsoft".
+// Each provider must also be switched on in Firebase → Authentication → Sign-in method.
+const PROVIDERS = {
+  google:{ label:'Google', make:() => { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt:'select_account' }); return p; },
+    svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>' },
+  github:{ label:'GitHub', make:() => { const p = new firebase.auth.GithubAuthProvider(); p.addScope('user:email'); return p; },
+    svg:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>' },
+  microsoft:{ label:'Microsoft', make:() => { const p = new firebase.auth.OAuthProvider('microsoft.com'); p.setCustomParameters({ prompt:'select_account' }); return p; },
+    svg:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F25022" d="M2 2h9.5v9.5H2z"/><path fill="#7FBA00" d="M12.5 2H22v9.5h-9.5z"/><path fill="#00A4EF" d="M2 12.5h9.5V22H2z"/><path fill="#FFB900" d="M12.5 12.5H22V22h-9.5z"/></svg>' },
+  yahoo:{ label:'Yahoo', make:() => new firebase.auth.OAuthProvider('yahoo.com'),
+    svg:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M2 6.5h4.1l2.4 6.1 2.4-6.1H15l-6 14H4.9l1.7-3.9L2 6.5Zm15.2 4.8h-4.5l4-9.8H21l-3.8 9.8Zm-3.3.9a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2Z"/></svg>' }
+};
+function renderProviderButtons(){
+  const wanted = ((window.AETHER_CONFIG || {}).providers || ['google']).filter(id => PROVIDERS[id]);
+  $('#providerBtns').innerHTML = wanted.map(id => `<button class="btn prov-btn ${id}" type="button" data-provider="${id}">${PROVIDERS[id].svg}Continue with ${PROVIDERS[id].label}</button>`).join('');
+  $('#googleWrap').hidden = !wanted.length;
+}
+$('#providerBtns').addEventListener('click', async e => {
+  const b = e.target.closest('[data-provider]'); if (!b) return;
+  const P = PROVIDERS[b.dataset.provider];
+  $('#authErr').textContent = ''; b.disabled = true;
+  try { await acct.auth.signInWithPopup(P.make()); closeAuth(); toast(`Signed in with ${P.label}`); }
   catch (err){ $('#authErr').textContent = friendlyAuthError(err); }
+  finally { b.disabled = false; }
 });
+renderProviderButtons();
 $('#authSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setAuthMode(b.dataset.mode); });
 $('#forgotBtn').addEventListener('click', () => setAuthMode(auth.mode === 'reset' ? 'signin' : 'reset'));
 $('#pwToggle').addEventListener('click', () => { const p = $('#authPw'), show = p.type === 'password'; p.type = show ? 'text' : 'password'; $('#pwToggle').textContent = show ? 'hide' : 'show'; p.focus(); });
