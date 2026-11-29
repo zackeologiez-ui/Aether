@@ -469,6 +469,10 @@ html[data-theme=matrix] .avatar{filter:grayscale(1) sepia(1) hue-rotate(65deg) s
 .link-btn{display:block;margin:14px auto 0;background:none;border:0;color:var(--text-2);font:13px var(--font-sans);cursor:pointer}
 .link-btn:hover{color:var(--accent)}
 .auth-note{margin:16px 0 0;text-align:center;font-size:10.5px;line-height:1.5;color:var(--text-3)}
+.result.official{margin:0 0 14px;padding:18px 20px;border:1px solid var(--accent);background:linear-gradient(135deg,var(--accent-soft),var(--accent-2-soft));box-shadow:0 0 24px var(--ring)}
+.result.official:hover{background:linear-gradient(135deg,var(--accent-soft),var(--accent-2-soft))}
+.official-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font:600 10.5px var(--font-mono);color:var(--on-accent);background:var(--accent);vertical-align:1px}
+.visit-btn{margin-top:12px;text-decoration:none}
 .google-btn{width:100%;height:46px;gap:10px;background:#fff;color:#1f1f1f;border-color:#dadce0;font-weight:600}
 .google-btn:hover{background:#f7f8f8;border-color:#c6c9cc;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .google-btn svg{width:20px;height:20px}
@@ -892,10 +896,48 @@ function hl(text, terms){
   const re = new RegExp(`(${terms.join('|')})`, 'gi');
   return text.split(re).map((p, i) => i % 2 ? `<b>${esc(p)}</b>` : esc(p)).join('');
 }
+/* =================== websites: open domains, pin official sites =================== */
+const TLDS = new Set(('com org net io ai app dev co edu gov mil int me tv gg uk de fr ca au in jp us info xyz tech site online store blog ' +
+  'pk ly so to fm cc be nl es it ru br ch se no nz ie sg mx kr cn biz pro live news page wiki ws la ac sh is fi dk pl pt at tr ae sa za ng eg id ph my th vn hk tw ar cl cz gr hu ro ua il').split(' '));
+// "youtube.com", "www.google.com", "https://chatgpt.com/…" → absolute https URL; anything else → null
+function navUrl(q){
+  const s = q.trim();
+  if (!s || /\s/.test(s)) return null;
+  const m = s.match(/^(https?:\/\/)?((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+([a-z]{2,24}))(:\d{2,5})?([/?#]\S*)?$/i);
+  if (!m || (!m[1] && !TLDS.has(m[3].toLowerCase()))) return null;
+  try { const u = new URL(m[1] ? s : 'https://' + s); return /^https?:$/.test(u.protocol) ? u.href : null; } catch { return null; }
+}
+// Popular sites, keyed by name with spaces/punctuation removed. [display name, official URL]
+const SITES = {
+  youtube:['YouTube','https://www.youtube.com'], youtubemusic:['YouTube Music','https://music.youtube.com'], google:['Google','https://www.google.com'],
+  gmail:['Gmail','https://mail.google.com'], googlemaps:['Google Maps','https://maps.google.com'], googledrive:['Google Drive','https://drive.google.com'],
+  googledocs:['Google Docs','https://docs.google.com'], googletranslate:['Google Translate','https://translate.google.com'], gemini:['Gemini','https://gemini.google.com'],
+  chatgpt:['ChatGPT','https://chatgpt.com'], openai:['OpenAI','https://openai.com'], claude:['Claude','https://claude.ai'], anthropic:['Anthropic','https://www.anthropic.com'],
+  facebook:['Facebook','https://www.facebook.com'], instagram:['Instagram','https://www.instagram.com'], twitter:['X (Twitter)','https://x.com'],
+  tiktok:['TikTok','https://www.tiktok.com'], reddit:['Reddit','https://www.reddit.com'], snapchat:['Snapchat','https://www.snapchat.com'],
+  whatsapp:['WhatsApp','https://web.whatsapp.com'], telegram:['Telegram','https://web.telegram.org'], discord:['Discord','https://discord.com'],
+  linkedin:['LinkedIn','https://www.linkedin.com'], pinterest:['Pinterest','https://www.pinterest.com'], quora:['Quora','https://www.quora.com'],
+  amazon:['Amazon','https://www.amazon.com'], ebay:['eBay','https://www.ebay.com'], aliexpress:['AliExpress','https://www.aliexpress.com'], etsy:['Etsy','https://www.etsy.com'],
+  netflix:['Netflix','https://www.netflix.com'], primevideo:['Prime Video','https://www.primevideo.com'], disneyplus:['Disney+','https://www.disneyplus.com'],
+  hulu:['Hulu','https://www.hulu.com'], spotify:['Spotify','https://open.spotify.com'], twitch:['Twitch','https://www.twitch.tv'], imdb:['IMDb','https://www.imdb.com'],
+  wikipedia:['Wikipedia','https://www.wikipedia.org'], github:['GitHub','https://github.com'], stackoverflow:['Stack Overflow','https://stackoverflow.com'],
+  yahoo:['Yahoo','https://www.yahoo.com'], bing:['Bing','https://www.bing.com'], duckduckgo:['DuckDuckGo','https://duckduckgo.com'], outlook:['Outlook','https://outlook.live.com'],
+  microsoft:['Microsoft','https://www.microsoft.com'], apple:['Apple','https://www.apple.com'], icloud:['iCloud','https://www.icloud.com'],
+  roblox:['Roblox','https://www.roblox.com'], minecraft:['Minecraft','https://www.minecraft.net'], steam:['Steam','https://store.steampowered.com'],
+  epicgames:['Epic Games','https://store.epicgames.com'], fortnite:['Fortnite','https://www.fortnite.com'], paypal:['PayPal','https://www.paypal.com'],
+  zoom:['Zoom','https://zoom.us'], canva:['Canva','https://www.canva.com'], figma:['Figma','https://www.figma.com'], notion:['Notion','https://www.notion.so'],
+  medium:['Medium','https://medium.com'], bbc:['BBC','https://www.bbc.com'], cnn:['CNN','https://www.cnn.com'], espn:['ESPN','https://www.espn.com'],
+  railway:['Railway','https://railway.com'], firebase:['Firebase','https://firebase.google.com'], vercel:['Vercel','https://vercel.com'], duolingo:['Duolingo','https://www.duolingo.com']
+};
+const siteKey = q => q.toLowerCase().replace(/\b(official|website|web ?site|site|homepage|home page|login|log in|sign in|app|open|go to)\b/g, '').replace(/[^a-z0-9+]/g, '').replace(/\+/g, 'plus');
+const lookupSite = q => { const s = SITES[siteKey(q)]; return s ? { name:s[0], url:s[1] } : null; };
+
 function buildContext(q){
   const clean = q.replace(/\s+/g, ' ').trim(), ql = clean.toLowerCase();
   // "who created Aether", "aether author", "who made aether" … → built-in answer about this site
-  if (/\baether\b/.test(ql) && /\b(creat\w*|made|make|maker|author\w*|built|build\w*|develop\w*|owner|owns|founder|founded|behind|designed|designer|wrote|coded|programmed|programmer)\b/.test(ql))
+  // Tolerates typos like "makeer" / "cteated" / "creater"; skips physics questions about luminiferous aether.
+  if (/\baether\b/.test(ql) && !/luminiferous|ether theory|physics|michelson/.test(ql)
+      && /\b(c\w?reat\w*|cteat\w*|made|mak\w*|author\w*|built|build\w*|develop\w*|owner\w*|owns|found\w*|behind|design\w*|wrote|cod(ed|er)|program\w*|who)\b/.test(ql))
     return { q:clean, ql, seed:hashStr(ql), about:true, math:null, timer:null, widget:null, entry:null, topic:'tech', term:'Aether', liveQ:'' };
   const math = detectMath(clean);
   const timer = math ? null : detectTimer(ql);
@@ -909,7 +951,10 @@ function buildContext(q){
   }
   const entry = null; // no hand-written answers: everything comes from live sources
   const topic = math ? 'science' : timer ? 'tech' : entry ? entry.topic : detectTopic(term.toLowerCase());
-  return { q:clean, ql, seed:hashStr(ql), math, timer, widget, entry, topic, term, liveQ };
+  // A web address (e.g. "youtube.com") — search Wikipedia for the site's name instead of the raw domain.
+  const nav = math || timer || widget ? null : navUrl(clean);
+  if (nav){ const host = new URL(nav).hostname.replace(/^www\./, ''); liveQ = term = host.split('.').slice(-2, -1)[0] || host; }
+  return { q:clean, ql, seed:hashStr(ql), math, timer, widget, entry, topic, term, liveQ, nav };
 }
 
 // Starts empty — every result, fact and summary is filled in by live sources (mergeLive)
@@ -920,12 +965,7 @@ function buildData(ctx){
     results:[], facts:[], paa:[], related:[], answer:null, title:cap(ctx.term), subtitle:'', desc:'',
     count:'0', time:'0.00', nSources:0, hideKP:true };
   if (ctx.about){
-    Object.assign(d, {
-      answer:"**Aether** was created by **Zarak Khan**. It's a cyber-minimalist search engine that pulls live answers from Wikipedia, Hacker News, Stack Overflow and other open sources, with built-in tools for weather, definitions, math, timers and conversions.",
-      title:'Aether', subtitle:'Search engine · created by Zarak Khan', hideKP:false,
-      desc:'Aether is a search engine created by Zarak Khan, combining live results from open sources with instant tools and synced accounts.',
-      facts:[['Creator','Zarak Khan'], ['Type','Search engine'], ['Built with','HTML · CSS · JavaScript'], ['Accounts','Firebase']]
-    });
+    d.answer = '**Aether** was made by **Zarak Khan**.';
     return d;
   }
   if (ctx.math){
@@ -1043,7 +1083,7 @@ function decodeEntities(s){ const t = document.createElement('textarea'); t.inne
 async function wikiSearch(q, offset = 0){
   const qs = encodeURIComponent(q);
   const [gen, info] = await Promise.all([
-    getJSON(WAPI + `action=query&generator=search&gsrsearch=${qs}&gsrlimit=10&gsroffset=${offset}&prop=extracts|pageimages|description|info&exintro=1&explaintext=1&exsentences=3&exlimit=max&piprop=thumbnail&pithumbsize=320&pilimit=max&inprop=url`),
+    getJSON(WAPI + `action=query&generator=search&gsrsearch=${qs}&gsrlimit=10&gsroffset=${offset}&prop=extracts|pageimages|description|info|pageprops&ppprop=wikibase_item&exintro=1&explaintext=1&exsentences=3&exlimit=max&piprop=thumbnail&pithumbsize=320&pilimit=max&inprop=url`),
     getJSON(WAPI + `action=query&list=search&srsearch=${qs}&srlimit=1&srinfo=suggestion|totalhits&srprop=`).catch(() => null)
   ]);
   const pages = ((gen.query && gen.query.pages) || []).sort((a, b) => a.index - b.index);
@@ -1078,7 +1118,26 @@ async function liveSearch(ctx){
       if (!hn.length) hn = await hnSearch(corrected, 4).catch(() => []);
     }
   }
-  return { wiki, hn, so, corrected };
+  const official = ctx.math || ctx.timer || ctx.widget ? null : await findOfficialSite(ctx, wiki.pages).catch(() => null);
+  return { wiki, hn, so, corrected, official };
+}
+// Official website for a name search: typed web address → popular-site list → Wikidata "official website" (P856).
+async function findOfficialSite(ctx, pages){
+  if (ctx.nav){ const host = new URL(ctx.nav).hostname.replace(/^www\./, ''); const known = lookupSite(host.split('.')[0]); return { name: known ? known.name : host, url: ctx.nav }; }
+  const known = lookupSite(ctx.q); if (known) return known;
+  const top = pages[0], norm = s => s.toLowerCase().replace(/\s*\(.*?\)\s*/g, '').replace(/[^a-z0-9]/g, '');
+  const key = siteKey(ctx.q), t = top && norm(top.title);
+  const nameMatch = t && (t === key || (t.length >= 4 && key.includes(t) && key.length - t.length <= 8)); // "mozilla firefox" ↔ "Firefox"
+  if (!nameMatch || !top.pageprops || !top.pageprops.wikibase_item) return null;
+  const j = await getJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(top.pageprops.wikibase_item)}&props=claims&format=json&origin=*`, 5000);
+  const ent = j.entities && j.entities[top.pageprops.wikibase_item];
+  // A site can list several official URLs (one per language). Prefer English (Q1860), otherwise the shortest one.
+  const urls = ((ent && ent.claims && ent.claims.P856) || []).filter(c => c.mainsnak && c.mainsnak.datavalue && c.rank !== 'deprecated').map(c => ({
+    url: safeUrl(String(c.mainsnak.datavalue.value).replace(/^http:\/\//, 'https://')),
+    en: !!(c.qualifiers && c.qualifiers.P407 && c.qualifiers.P407.some(q => q.datavalue && q.datavalue.value && q.datavalue.value.id === 'Q1860'))
+  })).filter(x => x.url);
+  const pickEn = urls.find(x => x.en), url = pickEn ? pickEn.url : (urls.sort((a, b) => a.url.length - b.url.length)[0] || {}).url;
+  return url ? { name: top.title.replace(/\s*\(.*?\)\s*/g, ''), url } : null;
 }
 const wikiRes = p => ({ site:'Wikipedia', domain:'en.wikipedia.org', path:'wiki › ' + p.title.replace(/ /g, '_'), title:p.title + ' - Wikipedia',
   snippet: clip((p.description ? cap1(p.description) + '. ' : '') + (p.extract || '').replace(/\s+/g, ' '), 280), url:safeUrl(p.fullurl), thumb:p.thumbnail && safeUrl(p.thumbnail.source), date:'', h:hashStr('wikipedia') % 360 });
@@ -1090,6 +1149,12 @@ function mergeLive(d, live, ctx, ms){
   const Hr = hn.map(h => { const dom = hostOf(h.url); return { site:dom, domain:dom, path:'', title:h.title, url:h.url, date:fmtDate(h.date), h:hashStr(dom) % 360,
     snippet:`${h.points} points · ${h.comments} comments on Hacker News · shared by ${h.author}` }; });
   const out = [Wr[0], Wr[1], Sr[0], Hr[0], Wr[2], Sr[1], Hr[1], Wr[3], Sr[2], Wr[4], Hr[2], Wr[5], Sr[3], Hr[3], Wr[6], Wr[7], Wr[8], Wr[9]].filter(Boolean);
+  if (live.official){ // pin the official website as the very first result
+    const o = live.official, dom = hostOf(o.url), top0 = pages[0];
+    out.unshift({ site:o.name, domain:dom, path:'', title:`${o.name} — Official Website`, url:o.url, official:true, h:hashStr(dom) % 360,
+      snippet: top0 && top0.description && siteKey(top0.title) === siteKey(o.name) ? cap1(top0.description) + '.' : `Go directly to the official ${o.name} website.` });
+    d.officialUrl = o.url; d.officialName = o.name;
+  }
   d.live = true; d.results = out; d.noResults = !out.length;
   d.count = ((wiki.total || 0) + hn.length + so.length).toLocaleString('en-US');
   d.time = (ms / 1000).toFixed(2); d.nSources = out.length;
@@ -1315,6 +1380,12 @@ function resultHTML(x, id, terms, anim){
   const link = `href="${esc(x.url)}" target="_blank" rel="noopener noreferrer"`;
   const saved = acct.saved.has(x.url);
   const star = `<button class="save-btn ${saved ? 'on' : ''}" data-action="save" data-i="${id}" title="${saved ? 'Remove from saved' : 'Save to your account'}" aria-label="Save result">${saved ? '★' : '☆'}</button>`;
+  if (x.official) return `<article class="result official" id="r${id}" style="--i:${anim}"><div class="r-main">
+    <div class="r-site"><span class="fav" style="--h:${x.h}">${esc(x.site[0].toUpperCase())}</span><span class="r-site-text"><span class="r-name">${esc(x.site)} <span class="official-badge">✓ Official site</span></span><span class="r-url mono">${esc(x.url)}</span></span>${star}</div>
+    <h3 class="r-title"><a ${link}>${esc(x.title)}</a></h3>
+    <p class="r-snip">${esc(x.snippet)}</p>
+    <a class="btn primary visit-btn" ${link}>Visit ${esc(x.domain)} ↗</a>
+  </div></article>`;
   return `<article class="result ${x.thumb ? 'has-thumb' : ''}" id="r${id}" style="--i:${anim}"><div class="r-main">
     <div class="r-site"><span class="fav" style="--h:${x.h}">${esc(x.site[0].toUpperCase())}</span><span class="r-site-text"><span class="r-name">${esc(x.site)}</span><span class="r-url mono">https://${esc(x.domain)}${x.path ? ' › ' + esc(x.path) : ''}</span></span>${star}</div>
     <h3 class="r-title"><a ${link}>${esc(x.title)}</a></h3>
@@ -1334,6 +1405,7 @@ function kpHTML(){
     <h2>${esc(d.title)}</h2><div class="kp-sub mono">${esc(d.subtitle)}</div><p>${esc(d.desc)}</p>
     <dl class="facts">${d.facts.map(f => `<div><dt class="mono">${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
     <div class="kp-tags">${d.related.slice(0, 4).map(x => `<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    ${d.officialUrl ? `<a class="kp-link" href="${esc(d.officialUrl)}" target="_blank" rel="noopener noreferrer">Visit official website ↗</a><br>` : ''}
     ${d.kpUrl ? `<a class="kp-link" href="${esc(d.kpUrl)}" target="_blank" rel="noopener noreferrer">Read more on Wikipedia ↗</a>` : ''}
   </div></aside>`;
 }
@@ -1506,6 +1578,14 @@ function setMode(mode, animate){
 }
 function go(q, tab = 'all'){
   q = (q || '').trim(); if (!q) return;
+  // Typed a web address (youtube.com, https://chatgpt.com …) → open that website directly.
+  const nav = tab === 'all' && navUrl(q);
+  if (nav){
+    addHistory(q); closeDropdown(); input.blur();
+    toast('Opening ' + new URL(nav).hostname.replace(/^www\./, '') + '…');
+    location.assign(nav);
+    return;
+  }
   const h = '#q=' + encodeURIComponent(q) + (tab !== 'all' ? '&tab=' + tab : '');
   if (location.hash === h) route(false); else location.hash = h;
 }
@@ -1587,7 +1667,13 @@ function renderDropdown(){
   const { hist, sugg } = suggestionsFor(text);
   const items = []; let html = '';
   const m = t ? detectMath(text) : null;
-  if (m && m.value != null){ items.push({ q:text.trim() }); html += `<div class="dd-item calc" data-i="0">${icon('calc')}<span class="dd-text">${esc(text.trim())} <b>= ${fmtNum(m.value)}</b></span><span class="dd-hint mono">calculator</span></div>`; }
+  const navTo = t ? navUrl(text) : null, known = t && !navTo ? lookupSite(text) : null;
+  if (navTo || known){
+    const url = navTo || known.url, host = new URL(url).hostname.replace(/^www\./, '');
+    items.push({ q: navTo ? text.trim() : host });
+    html += `<div class="dd-item calc" data-i="${items.length - 1}">${icon('arrow')}<span class="dd-text">Open <b>${esc(known ? known.name : host)}</b></span><span class="dd-hint mono">${esc(host)} ↗</span></div>`;
+  }
+  if (m && m.value != null){ items.push({ q:text.trim() }); html += `<div class="dd-item calc" data-i="${items.length - 1}">${icon('calc')}<span class="dd-text">${esc(text.trim())} <b>= ${fmtNum(m.value)}</b></span><span class="dd-hint mono">calculator</span></div>`; }
   if (hist.length){
     html += `<div class="dd-label"><span>RECENT</span>${t ? '' : '<button type="button" data-dd="clear">clear all</button>'}</div>`;
     hist.forEach(h => { const i = items.push({ q:h }) - 1; html += `<div class="dd-item" data-i="${i}" role="option">${icon('clock')}<span class="dd-text">${boldRest(h, t)}</span><button type="button" class="dd-del" data-del="${esc(h)}" aria-label="Remove from history">${icon('x')}</button></div>`; });
