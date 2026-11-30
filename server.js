@@ -48,7 +48,11 @@ http.createServer((req, res) => {
   }
   if (req.url === '/robots.txt') {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
-    return res.end('User-agent: *\nAllow: /\n');
+    return res.end('User-agent: *\nAllow: /\nSitemap: https://aethersearch.up.railway.app/sitemap.xml\n');
+  }
+  if (req.url === '/sitemap.xml') {
+    res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8' });
+    return res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://aethersearch.up.railway.app/</loc></url></urlset>\n');
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { Allow: 'GET, HEAD' });
