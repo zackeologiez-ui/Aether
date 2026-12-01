@@ -40,7 +40,56 @@ const ALLOWED_PROVIDERS = ['google', 'github', 'microsoft', 'yahoo'];
 const providers = (env('AUTH_PROVIDERS') || 'google').toLowerCase().split(/[\s,]+/).filter(p => ALLOWED_PROVIDERS.includes(p));
 const configJs = 'window.AETHER_CONFIG = ' + JSON.stringify(firebaseOk ? { firebase: firebaseConfig, providers } : {}).replace(/</g, '\\u003c') + ';\n';
 
+// ---------- Real web results (like Google) ----------
+// Free keys, no credit card: TAVILY_API_KEY (tavily.com, 1,000 searches/month) and/or SERPER_API_KEY (serper.dev, 2,500 Google searches).
+// Keys stay on the server — the browser only ever talks to /api/web. Results are cached so repeat searches don't use up the free allowance.
+const SERPER_KEY = env('SERPER_API_KEY'), TAVILY_KEY = env('TAVILY_API_KEY');
+const webCache = new Map(), WEB_TTL = 6 * 3600e3, ipHits = new Map();
+if (!SERPER_KEY && !TAVILY_KEY) console.warn('Web results off — set TAVILY_API_KEY (free at tavily.com) to show websites from all over the web.');
+const cleanResults = list => list.map(r => ({ title: String(r.title || '').slice(0, 200), url: String(r.url || ''), snippet: String(r.snippet || '').replace(/\s+/g, ' ').slice(0, 400), date: String(r.date || '').slice(0, 40) }))
+  .filter(r => r.title && /^https?:\/\//.test(r.url));
+async function fetchWeb(q) {
+  if (SERPER_KEY) {
+    try {
+      const r = await fetch('https://google.serper.dev/search', { method: 'POST', headers: { 'X-API-KEY': SERPER_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q, num: 10, gl: 'gb', hl: 'en' }), signal: AbortSignal.timeout(8000) });
+      if (r.ok) { const j = await r.json(); return { source: 'Google', results: cleanResults((j.organic || []).map(o => ({ title: o.title, url: o.link, snippet: o.snippet, date: o.date }))) }; }
+      console.warn('Serper', r.status);
+    } catch (e) { console.warn('Serper', e.message); }
+  }
+  if (TAVILY_KEY) {
+    try {
+      const r = await fetch('https://api.tavily.com/search', { method: 'POST', headers: { Authorization: 'Bearer ' + TAVILY_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: q, max_results: 10, search_depth: 'basic' }), signal: AbortSignal.timeout(9000) });
+      if (r.ok) { const j = await r.json(); return { source: 'Tavily', results: cleanResults((j.results || []).map(o => ({ title: o.title, url: o.url, snippet: o.content, date: o.published_date }))) }; }
+      console.warn('Tavily', r.status);
+    } catch (e) { console.warn('Tavily', e.message); }
+  }
+  return null;
+}
+async function handleWeb(req, res, query) {
+  const send = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); res.end(JSON.stringify(obj)); };
+  const q = (query.get('q') || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (!q) return send(400, { ok: false, reason: 'empty' });
+  if (!SERPER_KEY && !TAVILY_KEY) return send(200, { ok: false, reason: 'not-configured' });
+  const key = q.toLowerCase(), hit = webCache.get(key);
+  if (hit && Date.now() - hit.t < WEB_TTL) return send(200, { ok: true, cached: true, ...hit.data });
+  // Simple per-visitor limit (20 new searches a minute) so nobody can burn through the free allowance.
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), now = Date.now();
+  const recent = (ipHits.get(ip) || []).filter(t => now - t < 60e3);
+  if (recent.length >= 20) return send(429, { ok: false, reason: 'slow-down' });
+  recent.push(now); ipHits.set(ip, recent);
+  const data = await fetchWeb(q);
+  if (!data) return send(200, { ok: false, reason: 'unavailable' });
+  webCache.set(key, { t: now, data });
+  if (webCache.size > 2000) webCache.delete(webCache.keys().next().value);
+  if (ipHits.size > 5000) ipHits.clear();
+  send(200, { ok: true, ...data });
+}
+
 http.createServer((req, res) => {
+  const u = new URL(req.url, 'http://local');
+  if (u.pathname === '/api/web') return void handleWeb(req, res, u.searchParams).catch(() => { if (!res.headersSent) { res.writeHead(500); res.end('{"ok":false}'); } });
   if (req.url === '/config.js') {
     res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
     return res.end(configJs);
