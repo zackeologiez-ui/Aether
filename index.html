@@ -4,19 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0A0A0F">
-<title>Aether — Search the known universe</title>
-<meta name="description" content="Aether is a fast, free, ad-free search engine with instant answers, a built-in calculator, timer, weather, dictionary and currency converter, plus free accounts to save your searches.">
+<title>AetherSearch — Search the known universe</title>
+<meta name="description" content="AetherSearch is a fast, free, ad-free search engine with instant answers, a built-in calculator, timer, weather, dictionary and currency converter, plus free accounts to save your searches.">
 <meta name="google-site-verification" content="Btl7UYHeXU5YX2CxCudHedJj07WRCD8c-PlTPMC16yg">
+<meta name="application-name" content="AetherSearch">
+<meta name="apple-mobile-web-app-title" content="AetherSearch">
 <link rel="canonical" href="https://aethersearch.up.railway.app/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Aether">
+<meta property="og:site_name" content="AetherSearch">
 <meta property="og:url" content="https://aethersearch.up.railway.app/">
-<meta property="og:title" content="Aether — Search the known universe">
-<meta property="og:description" content="A fast, free, ad-free search engine with instant answers, calculator, weather, dictionary and more.">
+<meta property="og:title" content="AetherSearch — Search the known universe">
+<meta property="og:description" content="AetherSearch: a fast, free, ad-free search engine with instant answers, calculator, weather, dictionary and more.">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Aether — Search the known universe">
-<meta name="twitter:description" content="A fast, free, ad-free search engine with instant answers, calculator, weather, dictionary and more.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230A0A0F'/%3E%3Cpath d='M24 9 36 37h-5.2L24 21 17.2 37H12Z' fill='%2322E4FF'/%3E%3C/svg%3E">
+<meta name="twitter:title" content="AetherSearch — Search the known universe">
+<meta name="twitter:description" content="AetherSearch: a fast, free, ad-free search engine with instant answers, calculator, weather, dictionary and more.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"AetherSearch","alternateName":["Aether Search","Aether"],"url":"https://aethersearch.up.railway.app/","potentialAction":{"@type":"SearchAction","target":"https://aethersearch.up.railway.app/#q={search_term_string}","query-input":"required name=search_term_string"}}</script>
 <style>
 :root{
   --font-sans:"Inter","Segoe UI Variable Text","Segoe UI","Avenir Next",system-ui,-apple-system,sans-serif;
@@ -80,12 +83,12 @@ html[data-theme=matrix] body::after{content:"";position:fixed;inset:0;pointer-ev
 .is-results .masthead{position:sticky;top:0;background:var(--header-bg);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border-bottom:1px solid var(--border)}
 .is-results .bar{gap:24px;padding:14px 28px 8px}
 .brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--text);flex-shrink:0;transform-origin:0 0}
-.logo-mark{width:68px;height:68px;filter:drop-shadow(0 0 14px var(--glow));transition:filter .3s}
+.logo-mark{width:68px;height:68px;overflow:visible;filter:drop-shadow(0 0 14px var(--glow));transition:filter .3s}
 .brand:hover .logo-mark{filter:drop-shadow(0 0 22px var(--glow))}
 .wordmark{font-family:var(--font-head);font-weight:600;font-size:58px;letter-spacing:-.02em;line-height:1;background:linear-gradient(100deg,var(--text) 35%,var(--accent) 75%,var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .is-results .brand{width:calc(var(--rail) - 24px);gap:10px}
 .is-results .logo-mark{width:32px;height:32px}
-.is-results .wordmark{font-size:23px}
+.is-results .wordmark{font-size:18px}
 .search{position:relative;width:min(680px,100%);transform-origin:0 0}
 .is-results .search{flex:1;max-width:720px;width:auto}
 .search-box{position:relative;display:flex;align-items:center;gap:10px;height:60px;padding:0 8px 0 20px;background:var(--surface-2);border:1px solid var(--border-strong);border-radius:999px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:box-shadow .3s,border-color .3s,height .3s}
@@ -565,7 +568,7 @@ html[data-theme=matrix] .avatar{filter:grayscale(1) sepia(1) hue-rotate(65deg) s
 }
 @media (max-width:600px){
   .logo-mark{width:50px;height:50px}
-  .wordmark{font-size:44px}
+  .wordmark{font-size:34px}
   .is-home .bar{gap:24px;padding-top:70px}
   .search-box{height:54px;padding-left:16px}
   .kbd-hint,#themeBtn{display:none}
@@ -589,24 +592,36 @@ html[data-theme=matrix] .avatar{filter:grayscale(1) sepia(1) hue-rotate(65deg) s
 <div id="app" class="is-home">
   <header class="masthead">
     <div class="bar">
-      <a class="brand" href="#" id="brand" aria-label="Aether home">
+      <a class="brand" href="#" id="brand" aria-label="AetherSearch home">
         <svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true">
           <defs>
-            <linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" style="stop-color:var(--accent)"/>
-              <stop offset="1" style="stop-color:var(--accent-2)"/>
+            <linearGradient id="lgA" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" style="stop-color:var(--accent-2)"/>
+              <stop offset="1" style="stop-color:var(--accent)"/>
             </linearGradient>
+            <radialGradient id="lgAura" cx=".77" cy=".23" r=".7">
+              <stop offset="0" style="stop-color:var(--accent);stop-opacity:.55"/>
+              <stop offset=".4" style="stop-color:var(--accent-2);stop-opacity:.22"/>
+              <stop offset="1" style="stop-color:var(--accent-2);stop-opacity:0"/>
+            </radialGradient>
           </defs>
-          <path d="M24 3 42.2 13.5v21L24 45 5.8 34.5v-21Z" fill="none" stroke="url(#lgA)" stroke-width="1.4" opacity=".5"/>
-          <path d="M24 11.5 34.5 35h-4.6L24 21.2 18.1 35h-4.6Z" fill="url(#lgA)"/>
-          <g transform="rotate(-22 24 26)">
-            <ellipse cx="24" cy="26" rx="20" ry="6.5" fill="none" stroke="url(#lgA)" stroke-width="1.3" opacity=".85"/>
-            <circle r="2.1" style="fill:var(--text)">
-              <animateMotion dur="7s" repeatCount="indefinite" path="M4,26 a20,6.5 0 1,0 40,0 a20,6.5 0 1,0 -40,0"/>
-            </circle>
+          <circle cx="37" cy="11" r="15" fill="url(#lgAura)">
+            <animate attributeName="opacity" values=".65;1;.65" dur="3.2s" repeatCount="indefinite"/>
+          </circle>
+          <g fill="none" style="stroke:var(--accent)" stroke-width="1.4">
+            <circle cx="37" cy="11" r="6.5"/>
+            <ellipse cx="37" cy="11" rx="2.7" ry="6.5"/>
+            <path d="M30.5 11h13"/>
+          </g>
+          <circle r="1.3" style="fill:var(--text)">
+            <animateMotion dur="4s" repeatCount="indefinite" path="M27.5,11 a9.5,9.5 0 1,0 19,0 a9.5,9.5 0 1,0 -19,0"/>
+          </circle>
+          <g fill="none" stroke="url(#lgA)" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 31l5-5M3 40l3-3M13 47l3-3" stroke-width="1.5" opacity=".75"/>
+            <path d="M8.5 41 21 16v25M14.2 31H28M21 16h8.5M21 41h11" stroke-width="4.2"/>
           </g>
         </svg>
-        <span class="wordmark">Aether</span>
+        <span class="wordmark">AetherSearch</span>
       </a>
 
       <form class="search" id="searchForm" role="search" autocomplete="off">
@@ -643,7 +658,7 @@ html[data-theme=matrix] .avatar{filter:grayscale(1) sepia(1) hue-rotate(65deg) s
   <main id="results" aria-live="polite"></main>
 
   <footer class="foot mono">
-    <span>◈ <b>Aether</b> v2.6</span>
+    <span>◈ <b>AetherSearch</b> v2.6</span>
     <span>live: Wikipedia · Commons · Hacker News · Stack Overflow · Open-Meteo</span>
     <span id="footTheme"></span>
     <span class="credit">Created by <b>Zarak Khan</b> · © <span id="year"></span></span>
@@ -991,7 +1006,7 @@ function buildContext(q){
   const clean = q.replace(/\s+/g, ' ').trim(), ql = clean.toLowerCase();
   // "who created Aether", "aether author", "who made aether" … → built-in answer about this site
   // Tolerates typos like "makeer" / "cteated" / "creater"; skips physics questions about luminiferous aether.
-  if (/\baether\b/.test(ql) && !/luminiferous|ether theory|physics|michelson/.test(ql)
+  if (/\baether(\s?search)?\b/.test(ql) &&!/luminiferous|ether theory|physics|michelson/.test(ql)
       && /\b(c\w?reat\w*|cteat\w*|made|mak\w*|author\w*|built|build\w*|develop\w*|owner\w*|owns|found\w*|behind|design\w*|wrote|cod(ed|er)|program\w*|who)\b/.test(ql))
     return { q:clean, ql, seed:hashStr(ql), about:true, math:null, timer:null, widget:null, entry:null, topic:'tech', term:'Aether', liveQ:'' };
   const math = detectMath(clean);
@@ -1020,7 +1035,7 @@ function buildData(ctx){
     results:[], facts:[], paa:[], related:[], answer:null, title:cap(ctx.term), subtitle:'', desc:'',
     count:'0', time:'0.00', nSources:0, hideKP:true };
   if (ctx.about){
-    d.answer = '**Aether** was made by **Zarak Khan**.';
+    d.answer = '**AetherSearch** was made by **Zarak Khan**.';
     return d;
   }
   // Known website name (or a typed address) → show the official site first straight away, even before / without live results.
@@ -1327,7 +1342,7 @@ function clearHistory(){
 }
 let toastT;
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2300); }
-const baseTitle = () => state.query && app.classList.contains('is-results') ? `${state.query} — Aether Search` : 'Aether — Search the known universe';
+const baseTitle = () => state.query && app.classList.contains('is-results') ? `${state.query} — AetherSearch` : 'AetherSearch — Search the known universe';
 
 /* =================== render helpers =================== */
 function statsHTML(kind){
@@ -1452,12 +1467,12 @@ function aiCardHTML(forceOpen){
   const srcs = d.results.slice(0, 5).map((x, i) => `<button class="src" data-action="src" data-i="${i}" title="${esc(x.title)}"><span>${i + 1}</span>${esc(x.domain)}</button>`).join('');
   return `<section class="ai-card ${collapsed ? 'collapsed' : ''}" id="aiCard">
     <header class="ai-head" data-action="ai-toggle" role="button" tabindex="0" aria-expanded="${!collapsed}">
-      <span class="ai-icon">${icon('spark', true)}</span><span class="ai-title">Aether Instant Answer</span><span class="badge">SYNTHESIS</span><span class="ai-chev">${icon('chevron')}</span>
+      <span class="ai-icon">${icon('spark', true)}</span><span class="ai-title">AetherSearch Instant Answer</span><span class="badge">SYNTHESIS</span><span class="ai-chev">${icon('chevron')}</span>
     </header>
     <div class="ai-body-wrap"><div class="ai-body">
       <p class="ai-text" id="aiText"></p>
       <div class="ai-sources" id="aiSources">${srcs}</div>
-      <footer class="ai-foot mono"><span>${state.ctx.about ? '◇ about Aether' : state.ctx.math || state.ctx.timer ? '◇ computed locally · exact' : `<span class="live-badge">live</span> · summarized from Wikipedia · ${d.time}s`}</span>
+      <footer class="ai-foot mono"><span>${state.ctx.about ? '◇ about AetherSearch' : state.ctx.math || state.ctx.timer ? '◇ computed locally · exact' : `<span class="live-badge">live</span> · summarized from Wikipedia · ${d.time}s`}</span>
         <span class="ai-actions"><button data-action="ai-copy">${icon('copy')}copy</button><button data-action="ai-regen">${icon('refresh')}regenerate</button></span></footer>
     </div></div>
   </section>`;
